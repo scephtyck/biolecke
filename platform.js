@@ -1,5 +1,8 @@
 // Bejelentkezés és tárolás Supabase-szel. Az app ugyanazokat a hívásokat használja, mint korábban.
 (()=>{
+if(/type=recovery/.test(location.hash))try{sessionStorage.setItem('biolecke:recovery','1')}catch{}
+let recovering=/type=recovery/.test(location.hash);
+try{recovering=recovering||sessionStorage.getItem('biolecke:recovery')==='1'}catch{}
 const sb=supabase.createClient(BL_CONFIG.url,BL_CONFIG.key);
 const BL=window.BL={sb,admin:false,email:'',uid:null};
 const SHARED=/^(kem-)?(own|histo|s-[\w.]+)$/;       // ezt mindenki látja, csak az admin írhatja
@@ -56,7 +59,7 @@ const downloads={save:async({filename,data})=>{
 
 /* ---------- belépés ---------- */
 // a megerősítő linkből érkező hibaüzenet (pl. lejárt link)
-const linkError=/error_description=/.test(location.hash)?'A megerősítő link lejárt vagy már fel lett használva. Próbálj bejelentkezni, és ha kell, kérj új levelet.':'';
+const linkError=/error_description=/.test(location.hash)?'Az e-mailben kapott link lejárt vagy már fel lett használva. Kérj új levelet.':'';
 const hu=m=>/Invalid login/i.test(m)?'Hibás e-mail-cím vagy jelszó.':/already registered/i.test(m)?'Ezzel az e-mail-címmel már van profil. Jelentkezz be.':
   /at least|weak/i.test(m)?'A jelszó túl rövid vagy túl egyszerű (legalább 8 karakter).':/not confirmed/i.test(m)?'Az e-mail-cím még nincs megerősítve.':
   /rate limit|too many/i.test(m)?'Túl sok próbálkozás. Várj egy kicsit.':/valid email|invalid.*email|email.*invalid/i.test(m)?'Ez nem érvényes e-mail-cím.':
@@ -70,13 +73,22 @@ function loginScreen(){
       <button class="btn" name="in" type="submit">Bejelentkezés</button>
       <button class="btn alt" name="up" type="button">Új profil létrehozása</button>
       <button class="back" name="again" type="button" hidden>Megerősítő levél újraküldése</button>
+      <button class="back" name="forgot" type="button">Elfelejtett jelszó</button>
       <p role="alert" class="msg"></p>
-      <p class="mute">Az e-mail-címedet és a tanulási haladásodat tároljuk, hogy bármelyik eszközön folytathasd. A jelszót jegyezd meg: e-mailes jelszó-visszaállítás még nincs.</p></form>`;
+      <p class="mute">Az e-mail-címedet és a tanulási haladásodat tároljuk, hogy bármelyik eszközön folytathasd.</p></form>`;
     document.body.append(box);
     const f=box.querySelector('form'),msg=f.querySelector('.msg');
     msg.textContent=linkError;
     const back=location.origin+location.pathname;
     f.again.onclick=async()=>{f.again.hidden=true;const r=await sb.auth.resend({type:'signup',email:f.email.value.trim(),options:{emailRedirectTo:back}});msg.textContent=r.error?hu(r.error.message):'Elküldtük újra. Nézd meg a levélszemét mappát is.'};
+    f.forgot.onclick=async()=>{
+      const email=f.email.value.trim();
+      if(!email){msg.textContent='Írd be fent az e-mail-címedet, majd kattints újra az „Elfelejtett jelszó” gombra.';f.email.focus();return}
+      f.forgot.disabled=true;msg.textContent='Egy pillanat…';
+      const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:back});
+      msg.textContent=r.error?hu(r.error.message):'Ha van profil ezzel a címmel, elküldtük a levelet. Nézd meg a levélszemét mappát is.';
+      f.forgot.disabled=false;
+    };
     const run=async register=>{
       const email=f.email.value.trim(),password=f.pw.value;
       if(!email||!password){msg.textContent='Add meg az e-mail-címet és a jelszót.';return}
@@ -93,6 +105,38 @@ function loginScreen(){
     f.onsubmit=e=>{e.preventDefault();run(false)};
     f.up.onclick=()=>run(true);
   });
+}
+// új jelszó a levélben kapott link után
+function newPasswordScreen(){
+  return new Promise(done=>{
+    const box=document.createElement('div');box.id='login';
+    box.innerHTML=`<form novalidate><h1>🔑 Új jelszó</h1>
+      <label>Új jelszó<input name="pw" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>Még egyszer<input name="pw2" type="password" autocomplete="new-password" minlength="8" required></label>
+      <button class="btn" name="save" type="submit">Mentés</button><p role="alert" class="msg"></p></form>`;
+    document.body.append(box);
+    const f=box.querySelector('form'),msg=f.querySelector('.msg');
+    f.onsubmit=async e=>{
+      e.preventDefault();
+      if(f.pw.value.length<8){msg.textContent='A jelszó legalább 8 karakter legyen.';return}
+      if(f.pw.value!==f.pw2.value){msg.textContent='A két jelszó nem egyezik.';return}
+      f.save.disabled=true;msg.textContent='Egy pillanat…';
+      const r=await sb.auth.updateUser({password:f.pw.value});
+      if(r.error){msg.textContent=/different from the old/i.test(r.error.message)?'Az új jelszó nem lehet ugyanaz, mint a régi.':hu(r.error.message);f.save.disabled=false;return}
+      try{sessionStorage.removeItem('biolecke:recovery')}catch{}
+      box.remove();done();
+    };
+  });
+}
+// halvány vízjel a tanuló e-mail-címével: a képernyőfotón is látszik
+function watermark(text){
+  const esc=text.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  const w=Math.max(260,text.length*9+60);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="190"><text x="${w/2}" y="100" text-anchor="middle" transform="rotate(-24 ${w/2} 95)" font-family="sans-serif" font-size="15" fill="#808080" fill-opacity=".16">${esc}</text></svg>`;
+  const d=document.createElement('div');d.id='vizjel';d.setAttribute('aria-hidden','true');
+  d.style.cssText='position:fixed;inset:0;z-index:20;pointer-events:none;-webkit-print-color-adjust:exact;print-color-adjust:exact';
+  d.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  document.body.append(d);
 }
 // jogosultság: a szerver mondja meg; net nélkül az utoljára ismert állapot marad
 async function flag(fn,name){
@@ -117,9 +161,11 @@ const ready=(async()=>{
   if(!session)session=await loginScreen();
   BL.uid=session.user.id;BL.email=session.user.email;
   if(linkError||/access_token=/.test(location.hash))history.replaceState(null,'',location.pathname);
+  if(recovering)await newPasswordScreen();
   BL.admin=await flag('is_admin','admin');
   if(!BL.admin&&!await flag('is_approved','ok')){await waitScreen();BL.admin=await flag('is_admin','admin')}
   document.body.classList.toggle('admin',BL.admin);
+  if(!BL.admin)watermark(BL.email);
   if(BL.admin)sb.rpc('list_users').then(r=>{const n=(r.data||[]).filter(u=>!u.approved&&u.confirmed).length;const b=document.getElementById('abtn');if(n&&b)b.textContent='🛠️'+n});
 })();
 /* ---------- tananyag a zárt tárhelyről ---------- */
