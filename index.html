@@ -5,12 +5,13 @@
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob: https://ynqjbsguthsqbulvpiqf.supabase.co; connect-src 'self' https://ynqjbsguthsqbulvpiqf.supabase.co wss://ynqjbsguthsqbulvpiqf.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BioLecke</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#2f9e6e">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png">
+<link rel="apple-touch-icon" href="ikon-apple.png">
+<meta name="theme-color" content="#fbfcf7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BioLecke">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap">
@@ -46,6 +47,13 @@ body:not(.admin) #abtn{display:none}
 #login form{width:100%;max-width:380px}#login label{display:block;font-weight:900;margin:12px 0}
 #login input{display:block;width:100%;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:11px;margin-top:4px}
 #login .msg{min-height:1.5em;color:var(--bad);font-weight:700}
+/* telefon: a kijelző széléig, az app színeivel */
+html{background:var(--bg);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;overscroll-behavior-y:none}
+button{touch-action:manipulation}
+main{padding:12px max(16px,env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#lbody{padding-top:calc(12px + env(safe-area-inset-top))}
+#login{padding-top:calc(32px + env(safe-area-inset-top));padding-bottom:calc(32px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -125,6 +133,10 @@ nav button{font-size:.72rem;min-width:0}
 header>:first-child{white-space:nowrap}header .hr{white-space:nowrap;margin-left:8px}@media(max-width:420px){header #stats{font-size:.75rem}header .hr button{font-size:1rem}header .hr{gap:6px}}
 .jlap{display:block;width:100%;height:auto;margin:0 0 10px;border-radius:10px;border:1px solid rgba(128,128,128,.3);background:#fff}
 .vazlat{line-height:1.5}.vazlat h2{font-size:1.05rem;margin:14px 0 4px}.vazlat ul{padding-left:18px;margin:4px 0}.vtab{overflow-x:auto}.vazlat table{border-collapse:collapse;width:100%;font-size:.92em;margin:6px 0}.vazlat td,.vazlat th{border:1px solid rgba(128,128,128,.35);padding:3px 7px;text-align:left;vertical-align:top}
+header{padding-top:env(safe-area-inset-top)}
+nav{padding-bottom:env(safe-area-inset-bottom)}
+#toast{bottom:calc(90px + env(safe-area-inset-bottom))}
+#pop>div{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 </style>
 <header><div><span id="brand">🌿 BioLecke</span><span class="hr"><span id="stats">…</span><button id="abtn" aria-label="Admin felület">🛠️</button><button id="sbtn" aria-label="Keresés">🔍</button><button id="tbtn" aria-label="Sötét vagy világos mód">🌓</button></span></div></header>
 <main id="view"><p class="mute">Betöltés…</p></main>
