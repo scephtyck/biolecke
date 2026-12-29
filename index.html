@@ -34,7 +34,7 @@ nav button{min-width:0}
 @media(max-width:480px){nav#nav button{font-size:.56rem;letter-spacing:-.02em;padding-left:0;padding-right:0;overflow:hidden}}
 @media(max-width:380px){nav#nav button{font-size:.52rem}}
 .sw{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #8888;margin-right:8px;vertical-align:-1px}
-.flash.spin{min-height:340px}.flash.spin .facts{text-align:left;font-size:1rem;font-weight:700;margin-top:10px}
+.flash.spin{min-height:300px}.flash.spin .facts{text-align:left;font-size:1rem;font-weight:700;margin-top:10px}
 .facts>div{margin:4px 0}.flipc{min-height:170px;text-align:center}
 .tabs.wrap{flex-wrap:wrap}.tabs.wrap button{flex:1 1 45%}
 .tblw{overflow-x:auto}.tblw table{border-collapse:collapse;width:100%;font-size:.9rem}.tblw td,.tblw th{border-bottom:1px solid #8884;padding:6px 8px;text-align:left;vertical-align:top}
@@ -87,7 +87,7 @@ select{width:100%;background:var(--card);border:2px solid var(--line);border-rad
 .opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:9px 0;box-shadow:0 3px 0 var(--line)}
 .opt.ok{border-color:var(--acc);background:var(--soft)}.opt.no{border-color:var(--bad);background:var(--badsoft)}
 .match{display:grid;grid-template-columns:1fr 1fr;gap:8px}.match .opt{margin:0;font-size:.9rem}.match .sel{border-color:var(--gold)}.match .gone{opacity:.25}
-.flash{min-height:260px;display:grid;place-items:center;text-align:center;padding:24px;background:var(--card);border:2px solid var(--line);border-radius:24px;box-shadow:0 6px 0 var(--line);touch-action:pan-y;user-select:none;cursor:grab;font-size:1.3rem;font-weight:900;margin:14px 0}
+.flash{min-height:clamp(200px,32dvh,236px);display:grid;place-items:center;text-align:center;padding:20px;background:var(--card);border:2px solid var(--line);border-radius:24px;box-shadow:0 6px 0 var(--line);touch-action:pan-y;user-select:none;cursor:grab;font-size:1.2rem;font-weight:900;margin:10px 0 14px}
 .flash.back2{font-weight:700;font-size:1.15rem;background:var(--soft)}
 .more{font-size:.95rem;font-weight:500;color:var(--mute);margin:10px 0 0}
 .search{width:100%;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px}
@@ -143,8 +143,6 @@ nav{padding-bottom:env(safe-area-inset-bottom)}
 <nav id="nav"></nav>
 <div id="lesson"><main id="lbody"></main></div>
 <div id="toast" role="status"></div>
-<script src="vendor/pdf.min.js"></script>
-<script src="vendor/pdf.worker.min.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
 <script src="platform.js"></script>

@@ -1,6 +1,6 @@
 // A telepített app váza. Csak a saját, nyilvános fájlokat tárolja el; a tananyag és a Supabase-adat nem kerül ide.
-const CACHE='biolecke-v2';
-const SHELL=['./','index.html','boot.js','config.js','platform.js','pwa.js','manifest.webmanifest','ikon-192.png','vendor/pdf.min.js','vendor/pdf.worker.min.js','vendor/supabase.js'];
+const CACHE='biolecke-v3';
+const SHELL=['./','index.html','boot.js','config.js','platform.js','pwa.js','manifest.webmanifest','ikon-192.png','vendor/supabase.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('biolecke-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 // mindig a hálózatról kérünk (így a frissítés azonnal látszik), a tárolt példány csak net nélkül jön
